@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11120f">
+  <title>MeGo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11120f;
+      --panel: #191a16;
+      --text: #f4f3ec;
+      --muted: #9c9d93;
+      --line: #2c2d27;
+      --lime: #c8f169;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, sans-serif;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 70px;
+      padding: 12px 5vw;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 22px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--lime);
+      color: #14150f;
+    }
+
+    .search {
+      flex: 1;
+      max-width: 430px;
+      margin: 0 auto;
+    }
+
+    .search input, .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+      color: var(--text);
+      background: var(--panel);
+    }
+
+    .search input { border-radius: 999px; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--lime); }
+
+    .actions { display: flex; gap: 8px; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--text);
+      background: var(--panel);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .button:hover { border-color: var(--lime); }
+    .button.primary { border-color: var(--lime); background: var(--lime); color: #14150f; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr);
+      gap: 32px;
+      max-width: 1400px;
+      margin: auto;
+      padding: 30px 5vw 60px;
+    }
+
+    aside { position: sticky; top: 90px; align-self: start; }
+
+    .nav-item {
+      display: block;
+      width: 100%;
+      margin-bottom: 5px;
+      padding: 11px 13px;
+      border: 0;
+      border-radius: 9px;
+      color: #c8c8bf;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav-item:hover, .nav-item.active { color: var(--text); background: var(--panel); }
+    .nav-item.active { box-shadow: inset 3px 0 var(--lime); }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .hero {
+      min-height: 250px;
+      padding: 34px;
+      border: 1px solid #383a2d;
+      border-radius: 20px;
+      background: linear-gradient(110deg, #25271d, #171914);
+    }
+
+    .eyebrow {
+      color: var(--lime);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 12px 0; font-size: clamp(36px, 5vw, 56px); line-height: 1; letter-spacing: -2px; }
+    .hero p, .muted { color: var(--muted); }
+
+    .empty {
+      margin-top: 22px;
+      padding: 55px 20px;
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .empty strong { display: block; color: var(--text); }
+
+    .form-card {
+      width: min(100%, 600px);
+      margin: 12px auto;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+
+    .form-card h1 { font-size: 32px; }
+    .form-card > p { margin: 0 0 22px; color: var(--muted); }
+
+    .field { display: grid; gap: 7px; margin: 15px 0; }
+    .field label { font-size: 13px; font-weight: 700; }
+    .field textarea { min-height: 110px; resize: vertical; }
+
+    .form-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+
+    .notice {
+      display: none;
+      margin-top: 14px;
+      padding: 11px;
+      border-radius: 8px;
+      background: #25271d;
+    }
+
+    .notice.visible { display: block; }
+    .notice.error { background: #40251f; color: #ffd5ce; }
+
+    @media (max-width: 800px) {
+      .topbar { flex-wrap: wrap; padding: 12px 16px; }
+      .search { order: 3; flex-basis: 100%; max-width: none; }
+      .actions { margin-left: auto; }
+      .layout { grid-template-columns: 1fr; gap: 14px; padding: 18px 16px 45px; }
+      aside { position: static; display: flex; gap: 4px; overflow-x: auto; }
+      .nav-item { width: auto; flex: 0 0 auto; white-space: nowrap; }
+      .nav-item.active { box-shadow: inset 0 -3px var(--lime); }
+    }
+
+    @media (max-width: 480px) {
+      .topbar { gap: 9px; }
+      .button { padding: 8px 10px; font-size: 13px; }
+      .form-card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" data-page="home" aria-label="MeGo home">
+      <span class="brand-mark">▶</span> MeGo
+    </a>
+
+    <label class="search">
+      <input type="search" placeholder="Search MeGo…" aria-label="Search MeGo">
+    </label>
+
+    <div class="actions">
+      <button class="button" type="button" data-page="upload">＋ Upload</button>
+      <button class="button" type="button" data-page="signin">Sign in</button>
+      <button class="button primary" type="button" data-page="signup">Sign up</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside aria-label="Main navigation">
+      <button class="nav-item active" type="button" data-view="home">⌂ &nbsp; For you</button>
+      <button class="nav-item" type="button" data-view="videos">▷ &nbsp; Videos</button>
+      <button class="nav-item" type="button" data-view="games">🎮 &nbsp; Games</button>
+      <button class="nav-item" type="button" data-view="saved">♡ &nbsp; Saved</button>
+    </aside>
+
+    <main>
+      <section id="homePage" class="page active">
+        <div class="hero">
+          <div class="eyebrow">A place for players and creators</div>
+          <h1>Watch it.<br>Play it. Make it.</h1>
+          <p>Discover games and videos from the MeGo community.</p>
+        </div>
+        <div class="empty" aria-live="polite">
+          <strong id="emptyTitle">No content yet</strong>
+          <span id="emptyMessage">Published games and videos will appear here.</span>
+        </div>
+      </section>
+
+      <section id="signinPage" class="page">
+        <form class="form-card" id="signinForm">
+          <h1>Sign in</h1>
+          <p>Continue to your MeGo account.</p>
+          <div class="field">
+            <label for="signinLogin">Email or username</label>
+            <input id="signinLogin" name="login" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="signinPassword">Password</label>
+            <input id="signinPassword" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="form-actions">
+            <button class="button primary" type="submit">Sign in</button>
+            <button class="button" type="button" data-page="signup">Create account</button>
+          </div>
+          <div id="signinNotice" class="notice" role="status"></div>
+        </form>
+      </section>
+
+      <section id="signupPage" class="page">
+        <form class="form-card" id="signupForm">
+          <h1>Create account</h1>
+          <p>Join MeGo to publish and save content.</p>
+          <div class="field">
+            <label for="signupUsername">Username</label>
+            <input id="signupUsername" name="username" minlength="3" maxlength="30"
+              pattern="[A-Za-z0-9_-]+" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="signupEmail">Email</label>
+            <input id="signupEmail" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="signupPassword">Password (at least 8 characters)</label>
+            <input id="signupPassword" name="password" type="password" minlength="8"
+              autocomplete="new-password" required>
+          </div>
+          <div class="field">
+            <label for="signupConfirm">Confirm password</label>
+            <input id="signupConfirm" name="confirmPassword" type="password" minlength="8"
+              autocomplete="new-password" required>
+          </div>
+          <div class="form-actions">
+            <button class="button primary" type="submit">Sign up</button>
+            <button class="button" type="button" data-page="signin">I have an account</button>
+          </div>
+          <div id="signupNotice" class="notice" role="status"></div>
+        </form>
+      </section>
+
+      <section id="uploadPage" class="page">
+        <form class="form-card" id="uploadForm" enctype="multipart/form-data">
+          <h1>Upload</h1>
+          <p>Share a video or an indie game with the MeGo community.</p>
+          <div class="field">
+            <label for="uploadTitle">Title</label>
+            <input id="uploadTitle" name="title" maxlength="160" required>
+          </div>
+          <div class="field">
+            <label for="uploadKind">Type</label>
+            <select id="uploadKind" name="kind">
+              <option value="video">Video</option>
+              <option value="game">Game</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="uploadDescription">Description</label>
+            <textarea id="uploadDescription" name="description" maxlength="5000"></textarea>
+          </div>
+          <div class="field">
+            <label for="uploadMedia" id="mediaLabel">Video file</label>
+            <input id="uploadMedia" name="media" type="file" accept="video/*" required>
+          </div>
+          <div class="field">
+            <label for="uploadThumbnail">Thumbnail image</label>
+            <input id="uploadThumbnail" name="thumbnail" type="file"
+              accept="image/jpeg,image/png,image/webp" required>
+          </div>
+          <div class="field" id="priceField" hidden>
+            <label for="uploadPrice">Game price in cents (0 for free)</label>
+            <input id="uploadPrice" name="price_cents" type="number" min="0" value="0">
+          </div>
+          <div class="form-actions">
+            <button class="button primary" type="submit">Publish</button>
+          </div>
+          <div id="uploadNotice" class="notice" role="status"></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const messages = {
+      home: ["No content yet", "Published games and videos will appear here."],
+      videos: ["No videos yet", "Published videos will appear here."],
+      games: ["No games yet", "Published games will appear here."],
+      saved: ["Nothing saved yet", "Sign in to save games and videos."]
+    };
+
+    function showPage(name) {
+      const page = document.getElementById(name + "Page");
+      if (!page) return;
+
+      document.querySelectorAll(".page").forEach(section => {
+        section.classList.toggle("active", section === page);
+      });
+
+      if (location.hash !== "#" + name) {
+        history.replaceState(null, "", "#" + name);
+      }
+    }
+
+    document.querySelectorAll("[data-page]").forEach(button => {
+      button.addEventListener("click", () => showPage(button.dataset.page));
+    });
+
+    document.querySelectorAll("[data-view]").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(item => {
+          item.classList.toggle("active", item === button);
+        });
+
+        const [title, message] = messages[button.dataset.view];
+        document.getElementById("emptyTitle").textContent = title;
+        document.getElementById("emptyMessage").textContent = message;
+        showPage("home");
+      });
+    });
+
+    function notice(id, text, isError = false) {
+      const element = document.getElementById(id);
+      element.textContent = text;
+      element.className = "notice visible" + (isError ? " error" : "");
+    }
+
+    document.getElementById("signinForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      notice("signinNotice", "Signing in…");
+
+      try {
+        const response = await fetch("/api/auth/signin", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            login: data.get("login"),
+            password: data.get("password")
+          })
+        });
+        if (!response.ok) throw new Error("Sign-in failed. Check your details.");
+        notice("signinNotice", "Signed in successfully.");
+      } catch (error) {
+        notice("signinNotice", error.message || "Sign-in service is unavailable.", true);
+      }
+    });
+
+    document.getElementById("signupForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+
+      if (data.get("password") !== data.get("confirmPassword")) {
+        notice("signupNotice", "Passwords do not match.", true);
+        return;
+      }
+
+      notice("signupNotice", "Creating account…");
+      try {
+        const response = await fetch("/api/auth/signup", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: data.get("username"),
+            email: data.get("email"),
+            password: data.get("password")
+          })
+        });
+        if (!response.ok) throw new Error("Could not create account.");
+        notice("signupNotice", "Account created. You can now sign in.");
+      } catch (error) {
+        notice("signupNotice", error.message || "Sign-up service is unavailable.", true);
+      }
+    });
+
+    document.getElementById("uploadKind").addEventListener("change", event => {
+      const isGame = event.target.value === "game";
+      document.getElementById("mediaLabel").textContent =
+        isGame ? "Game archive (.zip)" : "Video file";
+      document.getElementById("uploadMedia").accept =
+        isGame ? ".zip,application/zip" : "video/*";
+      document.getElementById("priceField").hidden = !isGame;
+    });
+
+    document.getElementById("uploadForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      notice("uploadNotice", "Uploading…");
+
+      try {
+        const response = await fetch("/api/content/upload", {
+          method: "POST",
+          credentials: "include",
+          body: new FormData(event.currentTarget)
+        });
+        if (response.status === 401) throw new Error("Sign in before uploading.");
+        if (!response.ok) throw new Error("Upload failed.");
+        notice("uploadNotice", "Upload received.");
+        event.currentTarget.reset();
+        document.getElementById("priceField").hidden = true;
+        document.getElementById("mediaLabel").textContent = "Video file";
+        document.getElementById("uploadMedia").accept = "video/*";
+      } catch (error) {
+        notice("uploadNotice", error.message || "Upload service is unavailable.", true);
+      }
+    });
+
+    const initialPage = location.hash.slice(1);
+    showPage(["signin", "signup", "upload"].includes(initialPage) ? initialPage : "home");
+  </script>
+</body>
+</html>
